@@ -1,9 +1,0 @@
-:root { --bg: #fbfaf8; --fg: #1d1b18; --muted: #6a655d; --border: #ddd8cf; --accent: #0f6b5c; --danger: #b3261e; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #151412; --fg: #efece6; --muted: #a8a299; --border: #38352f; --accent: #17806e; --danger: #d9534b; }
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--bg); color: var(--fg); font-family: system-ui, "Noto Sans Devanagari", sans-serif; line-height: 1.5; }
-button, input { font: inherit; color: inherit; border: 1px solid var(--border); border-radius: 8px; background: transparent; padding: 0.5rem 0.75rem; }
-button { cursor: pointer; }
-button:disabled { opacity: 0.5; cursor: default; }
