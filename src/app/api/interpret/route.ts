@@ -25,8 +25,10 @@ async function translate(text: string, from: LangCode, to: LangCode) {
 }
 
 async function speak(text: string, lang: LangCode) {
-  const client = new PollyClient({ region: speechRegion() });
   const { voice, pollyCode } = LANGUAGES[lang];
+  // Some languages (Punjabi) have no Polly voice: the translation is text only.
+  if (!voice || !pollyCode) return null;
+  const client = new PollyClient({ region: speechRegion() });
   const result = await client.send(
     new SynthesizeSpeechCommand({
       Text: text,

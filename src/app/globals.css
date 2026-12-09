@@ -11,7 +11,7 @@
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif; line-height: 1.5; }
+body { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif; line-height: 1.5; }
 button, input { font: inherit; color: inherit; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 0.55rem 0.85rem; }
 button { cursor: pointer; transition: background 0.15s, transform 0.05s, border-color 0.15s; }
 button:hover:not(:disabled) { border-color: var(--teal); }

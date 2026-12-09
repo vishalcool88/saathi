@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { MAX_CHARS } from "@/lib/interpret";
-import { OFFICE_LANGS, type LangCode, type OfficeLang } from "@/lib/languages";
+import { LANGUAGES, NEWCOMER_LANGS, OFFICE_LANGS, isNewcomer, type LangCode, type NewcomerLang, type OfficeLang } from "@/lib/languages";
 import { listen, type Listener } from "@/lib/listen";
 import { AccountBar, AccountProvider, SavedCalls } from "./Account";
 import styles from "./page.module.css";
@@ -13,6 +13,7 @@ type Turn = { id: number; from: LangCode; to: LangCode; original: string; transl
 
 const SIDES = {
   hi: { title: "आप · Newcomer", language: "हिन्दी", talk: "बोलें · Speak", stop: "रोकें · Done", type: "यहाँ लिखें", send: "भेजें" },
+  pa: { title: "ਤੁਸੀਂ · Newcomer", language: "ਪੰਜਾਬੀ", talk: "ਬੋਲੋ · Speak", stop: "ਰੋਕੋ · Done", type: "ਇੱਥੇ ਲਿਖੋ", send: "ਭੇਜੋ" },
   en: { title: "Office", language: "English", talk: "Speak", stop: "Done", type: "Type here", send: "Send" },
   fr: { title: "Bureau", language: "Français", talk: "Parler", stop: "Terminé", type: "Écrivez ici", send: "Envoyer" },
 } as const;
@@ -32,8 +33,9 @@ export default function Home() {
   const [phase, setPhase] = useState<"idle" | "connecting" | "listening" | "translating">("idle");
   const [partial, setPartial] = useState("");
   const [error, setError] = useState("");
-  const [drafts, setDrafts] = useState({ hi: "", en: "", fr: "" });
+  const [drafts, setDrafts] = useState({ hi: "", pa: "", en: "", fr: "" });
   const [officeLang, setOfficeLang] = useState<OfficeLang>("en");
+  const [newcomerLang, setNewcomerLang] = useState<NewcomerLang>("hi");
   const listener = useRef<Listener | null>(null);
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -49,7 +51,7 @@ export default function Home() {
     setActive(from);
     setPhase("translating");
     try {
-      const to: LangCode = from === "hi" ? officeLang : "hi";
+      const to: LangCode = isNewcomer(from) ? officeLang : newcomerLang;
       const response = await fetch("/api/interpret", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -60,7 +62,7 @@ export default function Home() {
       setTurns((t) => [...t, { id: t.length, from, to, original: text, translation: data.translation, audio: data.audio }]);
       setDrafts((d) => ({ ...d, [from]: "" }));
       if (data.audio) void play(data.audio);
-      else setError("Translated, but the voice is unavailable. Please read the text.");
+      else if (LANGUAGES[to].voice) setError("Translated, but the voice is unavailable. Please read the text.");
     } catch (e) {
       // Keep the words so the speaker can retry without repeating them.
       setDrafts((d) => ({ ...d, [from]: text.slice(0, MAX_CHARS) }));
@@ -106,15 +108,14 @@ export default function Home() {
   }
 
   return (
-    <AccountProvider turns={turns} onNewCall={() => { setTurns([]); setDrafts({ hi: "", en: "", fr: "" }); setError(""); }}>
+    <AccountProvider turns={turns} onNewCall={() => { setTurns([]); setDrafts({ hi: "", pa: "", en: "", fr: "" }); setError(""); }}>
       <header className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.topbar}><AccountBar /></div>
           <h1>Saathi <span lang="hi">साथी</span></h1>
           <p className={styles.tagline}>A companion on every call. Speak your language, be heard in theirs.</p>
           <div className={styles.chips}>
-            <span>Hindi ↔ English</span>
-            <span>Hindi ↔ Français</span>
+            <span>Hindi · ਪੰਜਾਬੀ ↔ English · Français</span>
             <span>Not a replacement for a certified interpreter</span>
             <span>Prototype: use made-up details only</span>
           </div>
@@ -125,15 +126,23 @@ export default function Home() {
       <p role="alert" className={styles.error}>{error}</p>
 
       <div className={styles.sides}>
-        {(["hi", officeLang] as const).map((lang) => {
+        {([newcomerLang, officeLang] as const).map((lang) => {
           const side = SIDES[lang];
           const mine = active === lang;
           const busy = phase !== "idle" && !(mine && phase === "listening");
           return (
-            <section key={lang === "hi" ? "newcomer" : "office"} lang={lang} data-side={lang === "hi" ? "newcomer" : "office"} className={styles.side}>
+            <section key={isNewcomer(lang) ? "newcomer" : "office"} lang={lang} data-side={isNewcomer(lang) ? "newcomer" : "office"} className={styles.side}>
               <div className={styles.heading}>
                 <h2>{side.title} <span>{side.language}</span></h2>
-                {lang !== "hi" && (
+                {isNewcomer(lang) ? (
+                  <div role="group" aria-label="Newcomer language" className={styles.choice}>
+                    {NEWCOMER_LANGS.map((code) => (
+                      <button key={code} type="button" lang={code} aria-pressed={code === newcomerLang} disabled={phase !== "idle"} onClick={() => { setError(""); setNewcomerLang(code); }}>
+                        {code === "hi" ? "हिं" : "ਪੰ"}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
                   <div role="group" aria-label="Office language" className={styles.choice}>
                     {OFFICE_LANGS.map((code) => (
                       <button key={code} type="button" lang={code} aria-pressed={code === officeLang} disabled={phase !== "idle"} onClick={() => { setError(""); setOfficeLang(code); }}>
@@ -143,6 +152,9 @@ export default function Home() {
                   </div>
                 )}
               </div>
+              {lang === "pa" && (
+                <p className={styles.note}>Punjabi is in early testing: replies to you appear as text and are not spoken, and a Punjabi speaker has not yet reviewed the translations.</p>
+              )}
               <div className={styles.micWrap}>
                 <button
                   className={`${styles.mic} ${mine && phase === "listening" ? styles.live : ""}`}
@@ -178,7 +190,7 @@ export default function Home() {
         )}
         <ol className={styles.transcript} aria-label="Transcript">
           {turns.map((turn) => (
-            <li key={turn.id} data-from={turn.from === "hi" ? "newcomer" : "office"}>
+            <li key={turn.id} data-from={isNewcomer(turn.from) ? "newcomer" : "office"}>
               <p lang={turn.from} className={styles.original}>{turn.original}</p>
               <p lang={turn.to} className={styles.translation}>{turn.translation}</p>
               {turn.audio && <button className={styles.play} onClick={() => play(turn.audio!)}>▶ Play</button>}

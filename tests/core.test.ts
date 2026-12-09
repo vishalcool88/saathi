@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_CHARS, cleanTranslation, parseRequest, systemPrompt } from "../src/lib/interpret";
+import { LANGUAGES } from "../src/lib/languages";
 import { decodeMessage, encodeAudio } from "../src/lib/transcribeEvents";
 import { presignTranscribeUrl } from "../src/lib/transcribeUrl";
 import { EventStreamCodec } from "@smithy/eventstream-codec";
@@ -19,7 +20,8 @@ describe("parseRequest", () => {
     { text: "x".repeat(MAX_CHARS + 1), from: "hi", to: "en" },
     { text: "hi", from: "en", to: "en" },
     { text: "hi", from: "en", to: "fr" },
-    { text: "hi", from: "pa", to: "en" },
+    { text: "hi", from: "xx", to: "en" },
+    { text: "hi", from: "pa", to: "hi" },
   ])("rejects bad input %#", (body) => {
     expect(parseRequest(body)).toHaveProperty("error");
   });
@@ -36,6 +38,8 @@ describe("systemPrompt", () => {
 describe("French", () => {
   it("pairs with Hindi in both directions", () => {
     expect(parseRequest({ text: "Bonjour", from: "fr", to: "hi" })).not.toHaveProperty("error");
+    expect(parseRequest({ text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", from: "pa", to: "en" })).not.toHaveProperty("error");
+    expect(parseRequest({ text: "Hello", from: "fr", to: "pa" })).not.toHaveProperty("error");
     expect(parseRequest({ text: "नमस्ते", from: "hi", to: "fr" })).not.toHaveProperty("error");
   });
   it("uses the French glossary wording", () => {
@@ -82,5 +86,17 @@ describe("presignTranscribeUrl", () => {
     expect(url.searchParams.get("X-Amz-Expires")).toBe("60");
     expect(url.searchParams.get("X-Amz-Signature")).toBeTruthy();
     expect(url.href).not.toContain("not-a-real-secret");
+  });
+});
+
+describe("Punjabi", () => {
+  it("writes Gurmukhi, with the glossary in Punjabi", () => {
+    const prompt = systemPrompt("en", "pa");
+    expect(prompt).toContain("Gurmukhi");
+    expect(prompt).toContain("ਸਕਿਓਰਿਟੀ ਡਿਪਾਜ਼ਿਟ");
+  });
+  it("has no voice, so it is shown as text", () => {
+    expect(LANGUAGES.pa.voice).toBeNull();
+    expect(LANGUAGES.pa.transcribe).toBe("pa-IN");
   });
 });

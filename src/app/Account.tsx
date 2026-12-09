@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { backend } from "@/lib/backend";
 import { toRow, type SavedCall, type SavedTurn } from "@/lib/calls";
+import { LANGUAGES, isNewcomer } from "@/lib/languages";
 import styles from "./page.module.css";
 
 const UNREACHABLE = "Can't reach the account service. The interpreter still works.";
@@ -172,7 +173,7 @@ export function SavedCalls() {
               <li key={call.id}>
                 <details>
                   <summary>
-                    {new Date(call.created_at).toLocaleString()} · Hindi ↔ {call.office_lang === "fr" ? "French" : "English"} · {call.turns.length} {call.turns.length === 1 ? "turn" : "turns"}
+                    {new Date(call.created_at).toLocaleString()} · {LANGUAGES[call.turns.map((t) => t.from).find(isNewcomer) ?? "hi"].name} ↔ {call.office_lang === "fr" ? "French" : "English"} · {call.turns.length} {call.turns.length === 1 ? "turn" : "turns"}
                   </summary>
                   {call.turns.map((turn, index) => (
                     <div key={index}>
