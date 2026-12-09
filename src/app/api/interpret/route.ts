@@ -5,6 +5,7 @@ import { cleanTranslation, parseRequest, systemPrompt } from "@/lib/interpret";
 import { LANGUAGES, type LangCode } from "@/lib/languages";
 import { recordPlace } from "@/lib/geo";
 import { enforceLimit } from "@/lib/limits";
+import { timed } from "@/lib/observe";
 
 const MAX_SPOKEN_CHARS = 1500;
 
@@ -43,11 +44,22 @@ async function speak(text: string, lang: LangCode) {
 }
 
 export async function POST(request: Request) {
-  if (isCrossSite(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
+  const done = timed("interpret");
+  if (isCrossSite(request)) {
+    done("refused", 403);
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
   const parsed = parseRequest(await request.json().catch(() => null));
-  if ("error" in parsed) return Response.json(parsed, { status: 400 });
+  if ("error" in parsed) {
+    done("bad_request", 400);
+    return Response.json(parsed, { status: 400 });
+  }
+  const seen = { from: parsed.from, to: parsed.to, chars: parsed.text.length };
   const refused = await enforceLimit(request, "turn", parsed.text.length);
-  if (refused) return refused;
+  if (refused) {
+    done(refused.status === 429 ? "limited" : "error", refused.status, seen);
+    return refused;
+  }
   await recordPlace(request, "turn");
 
   let translation: string;
@@ -55,6 +67,7 @@ export async function POST(request: Request) {
     translation = await translate(parsed.text, parsed.from, parsed.to);
   } catch (error) {
     console.error("translate failed", (error as Error).name);
+    done("translate_failed", 502, seen);
     return Response.json({ error: "Translation failed. Please repeat that or get a human interpreter." }, { status: 502 });
   }
 
@@ -66,5 +79,7 @@ export async function POST(request: Request) {
           console.error("speech failed", error.name);
           return null;
         });
+  const wantsVoice = Boolean(LANGUAGES[parsed.to].voice);
+  done(wantsVoice && !audio ? "speech_failed" : "ok", 200, { ...seen, voice: Boolean(audio) });
   return Response.json({ translation, audio });
 }

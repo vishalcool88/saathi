@@ -103,6 +103,19 @@ Each turn and each microphone session adds one to a daily count for the visitor'
 audio or per-person data are stored, counts expire after 120 days, and a failure to count never blocks a call.
 To read them: `aws dynamodb scan --table-name saathi-limits-preview --filter-expression "begins_with(pk, :g)" --expression-attribute-values '{":g":{"S":"geo#"}}'`.
 
+## Observability
+
+- **Structured logs:** each request to the two server routes writes one JSON line to CloudWatch
+  (`saathi_request`: route, outcome, status, response time, languages, length). It never records what
+  anyone said. See [src/lib/observe.ts](src/lib/observe.ts).
+- **Access logs:** Amplify's access logs are on at 100% for the preview. They record each request's status,
+  timing, country and the visitor's IP address, and are kept for 30 days.
+- **Dashboard:** [infra/dashboard.json](infra/dashboard.json) is the CloudWatch dashboard `Saathi-preview`:
+  requests by outcome, response times, language pairs, problems, site and server metrics, and requests by
+  country. Install it with `aws cloudwatch put-dashboard --dashboard-name Saathi-preview --dashboard-body file://infra/dashboard.json`.
+- **Spend and places:** estimated spend (`spend#total`, millionths of a dollar) and daily country counts are
+  in the DynamoDB table `saathi-limits-preview`.
+
 ## Usage limits
 
 The deployed URL is public with no sign-in, so `src/lib/limits.ts` caps use. Days are UTC.

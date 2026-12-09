@@ -1,0 +1,339 @@
+{
+ "widgets": [
+  {
+   "type": "text",
+   "x": 0,
+   "y": 0,
+   "width": 24,
+   "height": 3,
+   "properties": {
+    "markdown": "# Saathi (preview)\nRequests, speed and failures for the interpreter. Logs hold only what happened (route, languages, outcome, timing, length), never anyone's words. Spend and place counts live in the DynamoDB table `saathi-limits-preview` (`spend#total` in millionths of a dollar, `geo#...` daily counts)."
+   }
+  },
+  {
+   "type": "log",
+   "x": 0,
+   "y": 3,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Requests by outcome (last 3h)",
+    "region": "us-east-1",
+    "view": "table",
+    "query": "SOURCE '/aws/amplifygen3/saathi/preview/runtime-logs.local' | filter message like /saathi_request/ | parse message '\"outcome\":\"*\"' as outcome | stats count() as requests by outcome | sort requests desc"
+   }
+  },
+  {
+   "type": "log",
+   "x": 8,
+   "y": 3,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Response time by route (ms)",
+    "region": "us-east-1",
+    "view": "table",
+    "query": "SOURCE '/aws/amplifygen3/saathi/preview/runtime-logs.local' | filter message like /saathi_request/ | parse message '\"route\":\"*\"' as route | parse message /\"ms\":(?<ms>\\d+)/ | stats count() as n, avg(ms) as avg_ms, pct(ms, 95) as p95_ms, max(ms) as max_ms by route"
+   }
+  },
+  {
+   "type": "log",
+   "x": 16,
+   "y": 3,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Language pairs (translations)",
+    "region": "us-east-1",
+    "view": "table",
+    "query": "SOURCE '/aws/amplifygen3/saathi/preview/runtime-logs.local' | filter message like /saathi_request/ and message like /\"route\":\"interpret\"/ and message like /\"from\"/ | parse message /\"from\":\"(?<src>[a-z]+)\",\"to\":\"(?<dst>[a-z]+)\"/ | stats count() as turns by src, dst | sort turns desc | limit 20"
+   }
+  },
+  {
+   "type": "log",
+   "x": 0,
+   "y": 9,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Requests per 5 minutes by outcome",
+    "region": "us-east-1",
+    "view": "bar",
+    "query": "SOURCE '/aws/amplifygen3/saathi/preview/runtime-logs.local' | filter message like /saathi_request/ | parse message '\"outcome\":\"*\"' as outcome | stats count() by bin(5m), outcome"
+   }
+  },
+  {
+   "type": "log",
+   "x": 12,
+   "y": 9,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Problems (not ok), newest first",
+    "region": "us-east-1",
+    "view": "table",
+    "query": "SOURCE '/aws/amplifygen3/saathi/preview/runtime-logs.local' | filter message like /saathi_request/ and message not like /\"outcome\":\"ok\"/ | parse message '\"outcome\":\"*\"' as outcome | parse message '\"route\":\"*\"' as route | fields @timestamp, route, outcome, @message | sort @timestamp desc | limit 20"
+   }
+  },
+  {
+   "type": "metric",
+   "x": 0,
+   "y": 15,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Site requests and errors",
+    "region": "us-east-1",
+    "metrics": [
+     [
+      "AWS/AmplifyGen3",
+      "WebRequests",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Sum"
+      }
+     ],
+     [
+      "AWS/AmplifyGen3",
+      "Web4xxErrors",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Sum"
+      }
+     ],
+     [
+      "AWS/AmplifyGen3",
+      "Web5xxErrors",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Sum"
+      }
+     ]
+    ],
+    "period": 60,
+    "view": "timeSeries",
+    "stacked": false
+   }
+  },
+  {
+   "type": "metric",
+   "x": 8,
+   "y": 15,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Site response time",
+    "region": "us-east-1",
+    "metrics": [
+     [
+      "AWS/AmplifyGen3",
+      "WebLatency",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Average"
+      }
+     ],
+     [
+      "AWS/AmplifyGen3",
+      "WebLatency",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "p95"
+      }
+     ]
+    ],
+    "period": 60,
+    "view": "timeSeries",
+    "stacked": false
+   }
+  },
+  {
+   "type": "metric",
+   "x": 16,
+   "y": 15,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Server code runs and time",
+    "region": "us-east-1",
+    "metrics": [
+     [
+      "AWS/AmplifyGen3",
+      "ComputeInvocations",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Sum"
+      }
+     ],
+     [
+      "AWS/AmplifyGen3",
+      "ComputeDuration",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Average"
+      }
+     ]
+    ],
+    "period": 60,
+    "view": "timeSeries",
+    "stacked": false
+   }
+  },
+  {
+   "type": "metric",
+   "x": 0,
+   "y": 21,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Server memory and CPU",
+    "region": "us-east-1",
+    "metrics": [
+     [
+      "AWS/AmplifyGen3",
+      "ComputeMaxMemoryUsed",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Maximum"
+      }
+     ],
+     [
+      "AWS/AmplifyGen3",
+      "ComputeCpuTime",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      {
+       "stat": "Average"
+      }
+     ]
+    ],
+    "period": 60,
+    "view": "timeSeries",
+    "stacked": false
+   }
+  },
+  {
+   "type": "metric",
+   "x": 8,
+   "y": 21,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Account service requests and errors",
+    "region": "us-east-1",
+    "metrics": [
+     [
+      "AWS/AmplifyGen3",
+      "BackendRequests",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      "Branch",
+      "source-upload",
+      {
+       "stat": "Sum"
+      }
+     ],
+     [
+      "AWS/AmplifyGen3",
+      "Backend4xxErrors",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      "Branch",
+      "source-upload",
+      {
+       "stat": "Sum"
+      }
+     ],
+     [
+      "AWS/AmplifyGen3",
+      "AuthFailureCount",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      "Branch",
+      "source-upload",
+      {
+       "stat": "Sum"
+      }
+     ]
+    ],
+    "period": 60,
+    "view": "timeSeries",
+    "stacked": false
+   }
+  },
+  {
+   "type": "metric",
+   "x": 16,
+   "y": 21,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Database connections",
+    "region": "us-east-1",
+    "metrics": [
+     [
+      "AWS/AmplifyGen3",
+      "DatabaseConnections",
+      "AppName",
+      "saathi",
+      "EnvironmentName",
+      "preview",
+      "Branch",
+      "source-upload",
+      {
+       "stat": "Maximum"
+      }
+     ]
+    ],
+    "period": 300,
+    "view": "timeSeries",
+    "stacked": false
+   }
+  },
+  {
+   "type": "log",
+   "x": 0,
+   "y": 27,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Site requests by status and country (access log)",
+    "region": "us-east-1",
+    "view": "table",
+    "query": "SOURCE '/aws/amplifygen3/saathi/preview/access-logs' | stats count() as requests by status_code, client_country | sort requests desc | limit 20"
+   }
+  }
+ ]
+}
