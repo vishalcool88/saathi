@@ -88,6 +88,13 @@ Toolkit), which guided the Gen 3 commands, the backend migration and the deploym
 
 A spoken turn costs about $0.003.
 
+## Where requests come from
+
+Each turn and each microphone session adds one to a daily count for the visitor's country and region
+(for example Canada and British Columbia), taken from the headers CloudFront sets. No addresses, text,
+audio or per-person data are stored, counts expire after 120 days, and a failure to count never blocks a call.
+To read them: `aws dynamodb scan --table-name saathi-limits-preview --filter-expression "begins_with(pk, :g)" --expression-attribute-values '{":g":{"S":"geo#"}}'`.
+
 ## Usage limits
 
 The deployed URL is public with no sign-in, so `src/lib/limits.ts` caps use. Days are UTC.

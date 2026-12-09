@@ -3,6 +3,7 @@ import { PollyClient, SynthesizeSpeechCommand } from "@aws-sdk/client-polly";
 import { bedrockRegion, isCrossSite, modelId, speechRegion } from "@/lib/config";
 import { cleanTranslation, parseRequest, systemPrompt } from "@/lib/interpret";
 import { LANGUAGES, type LangCode } from "@/lib/languages";
+import { recordPlace } from "@/lib/geo";
 import { enforceLimit } from "@/lib/limits";
 
 const MAX_SPOKEN_CHARS = 1500;
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
   if ("error" in parsed) return Response.json(parsed, { status: 400 });
   const refused = await enforceLimit(request, "turn", parsed.text.length);
   if (refused) return refused;
+  await recordPlace(request, "turn");
 
   let translation: string;
   try {

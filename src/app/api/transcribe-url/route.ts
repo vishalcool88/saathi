@@ -1,6 +1,7 @@
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { isCrossSite, speechRegion } from "@/lib/config";
 import { LANGUAGES, isLang } from "@/lib/languages";
+import { recordPlace } from "@/lib/geo";
 import { enforceLimit } from "@/lib/limits";
 import { presignTranscribeUrl } from "@/lib/transcribeUrl";
 
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
   }
   const refused = await enforceLimit(request, "speech");
   if (refused) return refused;
+  await recordPlace(request, "speech");
   try {
     const url = await presignTranscribeUrl({
       region: speechRegion(),
