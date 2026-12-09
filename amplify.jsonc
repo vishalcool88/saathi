@@ -1,0 +1,27 @@
+{
+  "name": "saathi",
+  "env": {
+    "production": {},
+    "preview": {
+      // The preview backend also accepts the local dev server, so it can be tried without Docker.
+      "backend": {
+        "auth": {
+          "appName": "Saathi",
+          "emailAndPassword": { "enabled": true, "minPasswordLength": 10 },
+          "trustedOrigins": ["http://localhost:3000"]
+        }
+      }
+    }
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Saathi",
+      "emailAndPassword": { "enabled": true, "minPasswordLength": 10 }
+    }
+  }
+}
