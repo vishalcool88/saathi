@@ -68,6 +68,24 @@ never stored. Accounts and calls live in the app's Amplify backend (`migrations/
 lets each person read and delete only their own. Email addresses are not verified, and there is no password
 reset screen yet.
 
+## Built with AWS Amplify
+
+Saathi was built with Claude Code using the AWS Amplify agent skill (`aws-amplify`, from the AWS Agent
+Toolkit), which guided the Gen 3 commands, the backend migration and the deployment. The CLI is
+`aws amplifygen3`; the config is [amplify.jsonc](amplify.jsonc) and the schema is in [migrations/](migrations/).
+
+| Service | Used for |
+|---|---|
+| Amplify hosting | Builds and serves the site and the two server routes |
+| Amplify backend (Postgres, sign-in) | Optional accounts and saved calls, with row level security |
+| Amazon Transcribe (streaming) | Live Hindi, English and Canadian French speech to text |
+| Amazon Bedrock, Nova Lite | Glossary-aware translation |
+| Amazon Polly (neural) | Spoken output |
+| Amazon DynamoDB | Visitor limits and the spending stop |
+| AWS IAM | A least-privilege role for the preview deployment |
+
+A spoken turn costs about $0.003.
+
 ## Usage limits
 
 The deployed URL is public with no sign-in, so `src/lib/limits.ts` caps use. Days are UTC.
