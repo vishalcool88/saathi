@@ -1,7 +1,7 @@
 # Saathi · साथी
 
 An AI interpreter for routine calls between a newcomer and a BC clinic, landlord or city office.
-The newcomer speaks Hindi; the office chooses English or Canadian French.
+The newcomer speaks Hindi or Punjabi (Punjabi replies are text only); the office chooses English or Canadian French.
 Built for the AWS "Amplify Your Ideas" hackathon.
 
 **Live demo:** https://preview-2cxd--saathi.amplify.app
@@ -80,7 +80,7 @@ Toolkit), which guided the Gen 3 commands, the backend migration and the deploym
 |---|---|
 | Amplify hosting | Builds and serves the site and the two server routes |
 | Amplify backend (Postgres, sign-in) | Optional accounts and saved calls, with row level security |
-| Amazon Transcribe (streaming) | Live Hindi, English and Canadian French speech to text |
+| Amazon Transcribe (streaming) | Live Hindi, Punjabi, English and Canadian French speech to text |
 | Amazon Bedrock, Nova Lite | Glossary-aware translation |
 | Amazon Polly (neural) | Spoken output |
 | Amazon DynamoDB | Visitor limits and the spending stop |
@@ -118,7 +118,7 @@ client could hold a Transcribe session open much longer, so the caps do not stri
 - [x] Preview deployed and tested (production not deployed; it needs its own limited role first)
 - [x] Optional sign-in and saved calls
 - [ ] Read-back of dates, times, doses and amounts
-- [ ] Punjabi push-to-talk (text-only output first)
+- [x] Punjabi: live speech recognition, text-only replies (no Polly voice); needs native-speaker review
 - [ ] Two-language call summary
 - [ ] Accuracy comparison against a plain translation chain
 - [x] OSI license (MIT)
