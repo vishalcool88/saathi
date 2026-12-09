@@ -4,6 +4,8 @@ An AI interpreter for routine calls between a newcomer and a BC clinic, landlord
 The newcomer speaks Hindi; the office chooses English or Canadian French.
 Built for the AWS "Amplify Your Ideas" hackathon.
 
+**Live demo:** https://preview-2cxd--saathi.amplify.app
+
 Not a replacement for a certified medical or legal interpreter. Use made-up data only.
 
 ## Why I built Saathi
