@@ -12,3 +12,9 @@ describe("toRow", () => {
     expect(toRow([{ ...turn, from: "hi", to: "en" }]).office_lang).toBe("en");
   });
 });
+
+describe("toRow in Advanced", () => {
+  it("stores the second language when neither side is a newcomer language", () => {
+    expect(toRow([{ from: "es", to: "ja", original: "Hola", translation: "こんにちは" }]).office_lang).toBe("ja");
+  });
+});

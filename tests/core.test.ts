@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_CHARS, cleanTranslation, parseRequest, systemPrompt } from "../src/lib/interpret";
-import { LANGUAGES } from "../src/lib/languages";
+import { LANGUAGES, LANGUAGE_LIST } from "../src/lib/languages";
 import { decodeMessage, encodeAudio } from "../src/lib/transcribeEvents";
 import { presignTranscribeUrl } from "../src/lib/transcribeUrl";
 import { EventStreamCodec } from "@smithy/eventstream-codec";
@@ -19,9 +19,9 @@ describe("parseRequest", () => {
     { text: "  ", from: "hi", to: "en" },
     { text: "x".repeat(MAX_CHARS + 1), from: "hi", to: "en" },
     { text: "hi", from: "en", to: "en" },
-    { text: "hi", from: "en", to: "fr" },
     { text: "hi", from: "xx", to: "en" },
-    { text: "hi", from: "pa", to: "hi" },
+    { text: "hi", from: "xx", to: "hi" },
+    { text: "hi", from: "constructor", to: "en" },
   ])("rejects bad input %#", (body) => {
     expect(parseRequest(body)).toHaveProperty("error");
   });
@@ -98,5 +98,23 @@ describe("Punjabi", () => {
   it("has no voice, so it is shown as text", () => {
     expect(LANGUAGES.pa.voice).toBeNull();
     expect(LANGUAGES.pa.transcribe).toBe("pa-IN");
+  });
+});
+
+describe("Advanced: any language to any other", () => {
+  it("accepts any two different languages", () => {
+    expect(parseRequest({ text: "Hola", from: "es", to: "ja" })).not.toHaveProperty("error");
+    expect(parseRequest({ text: "Hello", from: "en", to: "fr" })).not.toHaveProperty("error");
+    expect(parseRequest({ text: "Hola", from: "es", to: "es" })).toHaveProperty("error");
+  });
+  it("gives every language a speech code, and a voice only where one was verified", () => {
+    for (const language of LANGUAGE_LIST) {
+      expect(language.transcribe).toMatch(/^[a-z]{2,3}-[A-Z]{2}$/);
+      expect(Boolean(language.voice)).toBe(Boolean(language.pollyCode));
+    }
+    expect(LANGUAGE_LIST.length).toBeGreaterThan(40);
+  });
+  it("names the target language in the prompt", () => {
+    expect(systemPrompt("es", "ja")).toContain("Japanese");
   });
 });

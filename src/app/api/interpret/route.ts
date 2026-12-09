@@ -1,5 +1,5 @@
 import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
-import { PollyClient, SynthesizeSpeechCommand } from "@aws-sdk/client-polly";
+import { PollyClient, SynthesizeSpeechCommand, type LanguageCode, type VoiceId } from "@aws-sdk/client-polly";
 import { bedrockRegion, isCrossSite, modelId, speechRegion } from "@/lib/config";
 import { cleanTranslation, parseRequest, systemPrompt } from "@/lib/interpret";
 import { LANGUAGES, type LangCode } from "@/lib/languages";
@@ -32,8 +32,8 @@ async function speak(text: string, lang: LangCode) {
   const result = await client.send(
     new SynthesizeSpeechCommand({
       Text: text,
-      VoiceId: voice,
-      LanguageCode: pollyCode,
+      VoiceId: voice as VoiceId,
+      LanguageCode: pollyCode as LanguageCode,
       Engine: "neural",
       OutputFormat: "mp3",
     }),
