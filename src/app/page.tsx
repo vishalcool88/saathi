@@ -17,6 +17,13 @@ const SIDES = {
   fr: { title: "Bureau", language: "Français", talk: "Parler", stop: "Terminé", type: "Écrivez ici", send: "Envoyer" },
 } as const;
 
+const MicIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </svg>
+);
+
 const play = (audio: string) => new Audio(`data:audio/mp3;base64,${audio}`).play().catch(() => {});
 
 export default function Home() {
@@ -99,12 +106,20 @@ export default function Home() {
   }
 
   return (
-    <main className={styles.main}>
-      <header>
-        <h1>Saathi · साथी</h1>
-        <p>An AI interpreter for routine calls. Not a replacement for a certified medical or legal interpreter.</p>
-        <p className={styles.note}>Prototype: use made-up names, numbers and appointments only.</p>
+    <>
+      <header className={styles.hero}>
+        <div className={styles.heroInner}>
+          <h1>Saathi <span lang="hi">साथी</span></h1>
+          <p className={styles.tagline}>A companion on every call. Speak your language, be heard in theirs.</p>
+          <div className={styles.chips}>
+            <span>Hindi ↔ English</span>
+            <span>Hindi ↔ Français</span>
+            <span>Not a replacement for a certified interpreter</span>
+            <span>Prototype: use made-up details only</span>
+          </div>
+        </div>
       </header>
+    <main className={styles.main}>
 
       <p role="alert" className={styles.error}>{error}</p>
 
@@ -114,7 +129,7 @@ export default function Home() {
           const mine = active === lang;
           const busy = phase !== "idle" && !(mine && phase === "listening");
           return (
-            <section key={lang === "hi" ? "newcomer" : "office"} lang={lang} className={styles.side}>
+            <section key={lang === "hi" ? "newcomer" : "office"} lang={lang} data-side={lang === "hi" ? "newcomer" : "office"} className={styles.side}>
               <div className={styles.heading}>
                 <h2>{side.title} <span>{side.language}</span></h2>
                 {lang !== "hi" && (
@@ -127,9 +142,17 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              <button className={mine && phase === "listening" ? styles.recording : styles.talk} disabled={busy} onClick={() => toggle(lang)}>
-                {mine && phase === "listening" ? side.stop : side.talk}
-              </button>
+              <div className={styles.micWrap}>
+                <button
+                  className={`${styles.mic} ${mine && phase === "listening" ? styles.live : ""}`}
+                  disabled={busy}
+                  onClick={() => toggle(lang)}
+                  aria-label={mine && phase === "listening" ? side.stop : side.talk}
+                >
+                  <MicIcon />
+                </button>
+                <span className={styles.micLabel}>{mine && phase === "listening" ? side.stop : side.talk}</span>
+              </div>
               <p className={styles.partial} aria-live="polite">
                 {mine && (phase === "connecting" ? "…" : phase === "translating" ? "Translating…" : partial)}
               </p>
@@ -141,24 +164,30 @@ export default function Home() {
                 }}
               >
                 <input aria-label={side.type} placeholder={side.type} maxLength={MAX_CHARS} value={drafts[lang]} onChange={(e) => setDrafts((d) => ({ ...d, [lang]: e.target.value }))} />
-                <button disabled={phase !== "idle" || !drafts[lang].trim()}>{side.send}</button>
+                <button className={styles.send} disabled={phase !== "idle" || !drafts[lang].trim()}>{side.send}</button>
               </form>
             </section>
           );
         })}
       </div>
 
-      <ol className={styles.transcript} aria-label="Transcript">
-        {turns.map((turn) => (
-          <li key={turn.id} data-from={turn.from === "hi" ? "newcomer" : "office"}>
-            <p lang={turn.from}>{turn.original}</p>
-            <p lang={turn.to} className={styles.translation}>{turn.translation}</p>
-            {turn.audio && <button onClick={() => play(turn.audio!)}>▶ Play</button>}
-          </li>
-        ))}
-      </ol>
+      <div className={styles.transcriptWrap}>
+        {turns.length === 0 && (
+          <p className={styles.empty}>Press a microphone and speak, or type a sentence. The translation appears here and is spoken aloud.</p>
+        )}
+        <ol className={styles.transcript} aria-label="Transcript">
+          {turns.map((turn) => (
+            <li key={turn.id} data-from={turn.from === "hi" ? "newcomer" : "office"}>
+              <p lang={turn.from} className={styles.original}>{turn.original}</p>
+              <p lang={turn.to} className={styles.translation}>{turn.translation}</p>
+              {turn.audio && <button className={styles.play} onClick={() => play(turn.audio!)}>▶ Play</button>}
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <Account turns={turns} onNewCall={() => { setTurns([]); setDrafts({ hi: "", en: "", fr: "" }); setError(""); }} />
     </main>
+    </>
   );
 }
