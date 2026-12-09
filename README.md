@@ -94,7 +94,8 @@ client could hold a Transcribe session open much longer, so the caps do not stri
 - [ ] Punjabi push-to-talk (text-only output first)
 - [ ] Two-language call summary
 - [ ] Accuracy comparison against a plain translation chain
-- [ ] OSI license, cost write-up, demo video, article
+- [x] OSI license (MIT)
+- [ ] Cost write-up, demo video, article
 
 ## License
 
