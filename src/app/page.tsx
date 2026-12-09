@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { MAX_CHARS } from "@/lib/interpret";
 import { OFFICE_LANGS, type LangCode, type OfficeLang } from "@/lib/languages";
 import { listen, type Listener } from "@/lib/listen";
-import Account from "./Account";
+import { AccountBar, AccountProvider, SavedCalls } from "./Account";
 import styles from "./page.module.css";
 
 const MAX_LISTEN_MS = 60_000;
@@ -106,9 +106,10 @@ export default function Home() {
   }
 
   return (
-    <>
+    <AccountProvider turns={turns} onNewCall={() => { setTurns([]); setDrafts({ hi: "", en: "", fr: "" }); setError(""); }}>
       <header className={styles.hero}>
         <div className={styles.heroInner}>
+          <div className={styles.topbar}><AccountBar /></div>
           <h1>Saathi <span lang="hi">साथी</span></h1>
           <p className={styles.tagline}>A companion on every call. Speak your language, be heard in theirs.</p>
           <div className={styles.chips}>
@@ -186,8 +187,8 @@ export default function Home() {
         </ol>
       </div>
 
-      <Account turns={turns} onNewCall={() => { setTurns([]); setDrafts({ hi: "", en: "", fr: "" }); setError(""); }} />
+      <SavedCalls />
     </main>
-    </>
+    </AccountProvider>
   );
 }

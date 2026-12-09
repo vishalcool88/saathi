@@ -56,3 +56,10 @@
   .transcript li { max-width: 94%; }
   .hero { padding-bottom: 4rem; }
 }
+
+.topbar { display: flex; justify-content: flex-end; min-height: 2.5rem; margin-bottom: 0.5rem; }
+.accountBar { position: relative; display: flex; align-items: center; gap: 0.6rem; }
+.who { font-size: 0.9rem; color: #dbeaf3; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barButton { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); color: #fff; font-weight: 600; border-radius: 999px; }
+.barButton:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); border-color: #fff; }
+.signinPanel { position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 10; width: min(21rem, 90vw); background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; gap: 0.6rem; }
