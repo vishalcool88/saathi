@@ -66,7 +66,7 @@ aws amplifygen3 var set LIMITS_TABLE saathi-limits-preview -e preview --region u
 ## Advanced: any language to any other
 
 Turn on **Advanced** to pick any two of 51 languages. Every language has live speech recognition (Amazon
-Transcribe streaming); 22 also have a spoken voice (Amazon Polly neural), and the rest show replies as text.
+Transcribe streaming); 21 also have a spoken voice (Amazon Polly neural), and the rest show replies as text.
 Each speech code and voice was checked against AWS on December 9, 2026. Translation quality varies by
 language and has not been reviewed by speakers of each one. The simple view is unchanged: Hindi or Punjabi on
 one side, English or Canadian French on the other.
