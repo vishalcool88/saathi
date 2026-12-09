@@ -47,3 +47,4 @@ next-env.d.ts
 .secrets/
 /amplify.local.json
 /demo-audio/
+/ARTICLE.md
